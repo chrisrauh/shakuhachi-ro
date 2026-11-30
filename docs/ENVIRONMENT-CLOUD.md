@@ -20,7 +20,7 @@ The branch always starts with `claude/` but the suffix changes every session. Us
 | --------------------- | ------------------------------------------------------------------------ |
 | Supabase, test login  | Environment variables — **there is no `.env`, and don't create one**     |
 | GitHub reads          | `gh api repos/chrisrauh/shakuhachi-ro/...` (repository-scoped only)      |
-| GitHub writes         | GitHub MCP tools (`mcp__github__*`)                                      |
+| GitHub writes         | `gh api` (REST); bodies get a footer — see "Attribution"                 |
 | Visual verification   | Playwright script driving `/opt/pw-browsers/chromium`, through the proxy |
 | `npm run test:visual` | Cannot run — leave it for the local environment                          |
 | Branch                | The injected `claude/...` branch, no worktree                            |
@@ -34,17 +34,21 @@ The environment sets `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `TEST_EMAIL`
 
 ## GitHub
 
-- **Post with the GitHub MCP tools** (load them with ToolSearch), not `gh`. If they are unavailable, push to the feature branch and stop; the user opens the PR.
-- **`gh` here is a stand-in that only supports `gh api`**, and only repository-scoped endpoints. Translate the skills' `gh` commands:
+- **Use `gh api` (REST) for reads and writes.** The GitHub MCP tools (`mcp__github__*`) were retired from the cloud environment. GitHub GraphQL is refused, so `gh` commands that use it (`gh pr`, `gh issue`, `gh repo view`, `gh search`) fail. The token in `GH_TOKEN` is a placeholder; the proxy adds the real credentials. Translate the skills' `gh` commands:
 
   | Skill says                                     | Use                                                                                                                                                       |
   | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | `gh issue list --search "label:focus,bug ..."` | `gh api "repos/chrisrauh/shakuhachi-ro/issues?state=open&labels=focus"` (once per label — `labels=a,b` is AND), then drop PRs and `type:idea` with `--jq` |
   | `gh issue view <n>`                            | `gh api repos/chrisrauh/shakuhachi-ro/issues/<n>`                                                                                                         |
-  | `gh issue edit <n> --add-assignee @me`         | `mcp__github__issue_write` with `method: update`, `assignees: ["chrisrauh"]`                                                                              |
-  | `gh pr create`                                 | `mcp__github__create_pull_request`                                                                                                                        |
+  | `gh issue edit <n> --add-assignee @me`         | `gh api repos/chrisrauh/shakuhachi-ro/issues/<n>/assignees -f 'assignees[]=chrisrauh'`                                                                    |
+  | `gh issue edit <n> --remove-assignee @me`      | `gh api -X DELETE repos/chrisrauh/shakuhachi-ro/issues/<n>/assignees -f 'assignees[]=chrisrauh'`                                                          |
+  | `gh issue create`                              | `gh api repos/chrisrauh/shakuhachi-ro/issues -f title='...' -F body=@tmp/issue-body.md -f 'labels[]=...'`                                                 |
+  | `gh issue close <n> --comment "..."`           | Comment (below), then `gh api -X PATCH repos/chrisrauh/shakuhachi-ro/issues/<n> -f state=closed -f state_reason=completed`                                |
+  | Comment on an issue or PR                      | `gh api repos/chrisrauh/shakuhachi-ro/issues/<n>/comments -F body=@tmp/comment.md`                                                                        |
+  | `gh pr create`                                 | `gh api repos/chrisrauh/shakuhachi-ro/pulls -f title='...' -f head=<branch> -f base=main -F body=@tmp/pr-body.md`                                         |
+  | CI status of a commit                          | `gh api repos/chrisrauh/shakuhachi-ro/commits/<sha>/check-runs`                                                                                           |
 
-  `search/issues` is rejected ("sessions are bound to their configured repositories").
+  Write each body to a file in `tmp/` (gitignored) with the Write tool and pass it with `-F body=@<file>`. `-F` reads the file when the value starts with `@`. `search/issues` is rejected ("sessions are bound to their configured repositories").
 
 - **Pushing to `main` is blocked** — returns HTTP 403. Only `claude/`-prefixed branches are writable.
 
@@ -148,24 +152,22 @@ A stop hook runs whenever you end a turn. It blocks if there are uncommitted cha
 - This can fire while `/dev-workflow` is waiting at its review gate. Pushing to the `claude/...` branch does not open a PR, so commit, push, and tell the user it happened before their review — a follow-up commit can still change anything.
 - Work you are told to hold back (e.g. "commit it after #312 merges") cannot sit in the working tree. Save it with `git diff > <scratchpad>/name.patch`, restore the tree, and `git apply` it later. The scratchpad is outside the repo, so the hook ignores it.
 
-## No attribution — the cloud adds it for you
+## Attribution
 
-`CLAUDE.md` forbids Claude attribution anywhere. In this environment it gets added without being asked for, and prose rules alone kept letting it through. The user sees it as unsolicited advertising. So `.claude/settings.json` and `.claude/hooks/no-attribution.sh` deal with each source:
+**Commits stay free of Claude attribution.** The cloud environment adds it on its own, so `.claude/settings.json` and `.claude/hooks/no-attribution.sh` deal with each source:
 
-| Source                                                                                                                                   | What handles it                                                                                                            |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| The system prompt asks for `Co-Authored-By`, a session link and a PR footer                                                              | The `attribution` setting turns those instructions off                                                                     |
-| The container commits as `Claude <noreply@anthropic.com>`, so GitHub's squash merge adds `Co-authored-by: Claude` (#451, #455)           | A SessionStart hook sets the repository's git identity to the maintainer's                                                 |
-| MCP create tools append a `Generated by Claude Code` footer to the body you send (seen on `create_pull_request` and `add_issue_comment`) | A PostToolUse hook reminds you, straight after, to re-send the body with the matching update tool, which doesn't append it |
-| `gh api` appends the footer to every body it posts or edits                                                                              | A PreToolUse hook refuses `gh api` calls that send fields; post with the MCP tools and use `gh api` only to read           |
-| Any of the above that gets into a PR's commits anyway                                                                                    | CI's "No Claude attribution" step fails the required `test` check, so the PR cannot merge                                  |
+| Source                                                                                                                         | What handles it                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| The system prompt asks for `Co-Authored-By` and a session link                                                                 | The `attribution` setting turns those instructions off                                    |
+| The container commits as `Claude <noreply@anthropic.com>`, so GitHub's squash merge adds `Co-authored-by: Claude` (#451, #455) | A SessionStart hook sets the repository's git identity to the maintainer's                |
+| Any of the above that gets into a PR's commits anyway                                                                          | CI's "No Claude attribution" step fails the required `test` check, so the PR cannot merge |
 
-The footer is still added when a body is created; only the update removes it. **After every create, read the body back** and confirm the footer is gone: `gh api repos/<owner>/<repo>/pulls/<n> --jq .body`, or `.../issues/comments/<id>`. Where no update tool exists for what you created, tell the user so they can edit it.
+**Bodies posted to GitHub get a footer, and that is accepted.** The cloud appends `_Generated by [Claude Code](https://claude.ai/code)_` to every body a session sends with `gh api`: PR and issue descriptions and comments, on create and on edit. A session cannot remove it: an edit adds it again (tested on #528). The maintainer chose to accept the footer so that cloud sessions can open PRs and issues on their own. Do not add the footer yourself, and do not try to remove it. Sessions on the local terminal do not get it.
 
 ## Workflow differences from the skills
 
 - **Branch** (`/dev-workflow` Phase 1, `/agent-workflow` Phase 2): use the branch from the injected task, not `feature/<name>`, and no worktree. Create it from current `main`: `git fetch --prune origin`, then `git checkout -B <branch-from-task> origin/main`. `--prune` removes the local copy of a remote branch that GitHub deleted after its merge. Without it, a stale `origin/<branch-from-task>` makes the branch look like it still holds merged commits, and the push looks like it needs force. It does not. Fetch all of `origin`: with a branch name, `--prune` prunes only that branch.
-- **Push + PR**: push (`git push -u origin <branch-from-task>`), then create the PR with `mcp__github__create_pull_request`, re-send its body with `update_pull_request` and read it back (see "No attribution" above).
+- **Push + PR**: push (`git push -u origin <branch-from-task>`), then create the PR with `gh api` (see "GitHub" above). Its body gets the footer (see "Attribution" above).
 - **Cleanup** (`/dev-workflow` Phase 4, `/agent-workflow`): run only `git checkout main` and `git pull`; skip both delete steps. The GitHub proxy drops `git push origin --delete` ("remote end hung up"), and the local branch is reset by the next task's `git checkout -B` anyway. GitHub deletes the remote branch itself on merge (the repository's "Automatically delete head branches" setting).
 - **After a merge**: the next piece of work restarts the same branch name from `origin/main`; never stack new commits on merged history.
 - **Images in PRs**: visual PRs need before/after images — see Phase 3 in `/dev-workflow` for the commit-and-link method. Capture them with the Playwright script above.
