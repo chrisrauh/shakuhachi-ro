@@ -50,6 +50,8 @@ The environment sets `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `TEST_EMAIL`
 
   Write each body to a file in `tmp/` (gitignored) with the Write tool and pass it with `-F body=@<file>`. `-F` reads the file when the value starts with `@`. `search/issues` is rejected ("sessions are bound to their configured repositories").
 
+- **Session ID for the claim comment:** `get_session` (claude-code-remote MCP server, no arguments) returns it as `ccr.id`, for example `session_01RR28q9yJqF3koFRKfqoeRD`. `$CLAUDE_CODE_REMOTE_SESSION_ID` holds the same ID with the prefix `cse_` in place of `session_`. Use the `session_` form: it is the one the session tools take. `$CLAUDE_CODE_SESSION_ID` is a different ID, local to the container.
+
 - **Pushing to `main` is blocked** — returns HTTP 403. Only `claude/`-prefixed branches are writable.
 
 ## Visual verification
