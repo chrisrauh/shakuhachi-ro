@@ -1,6 +1,11 @@
 # Licensing information for the files of this project. Specification:
 # https://reuse.software/spec-3.3/ — check with `reuse lint`.
 # When several tables match a file, the last one is used.
+#
+# The licence texts are LICENSE-AGPL and LICENSE-MPL at the root, where GitHub
+# detects them. LICENSES/AGPL-3.0-or-later.txt and LICENSES/MPL-2.0.txt are
+# symlinks to them, where REUSE reads them. GitHub does not detect a licence
+# through a symlink, so keep the real files at the root.
 version = 1
 
 # The platform, and everything else that has no other table below.
