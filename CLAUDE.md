@@ -307,4 +307,5 @@ When testing authenticated features (score editor, creating scores, forking), lo
 
 - Co-locate related files (test HTML + JS together)
 - Unit tests next to source (`*.test.ts` next to `*.ts`)
+- **Licences:** a new file in `src/web-component/` (the renderer) starts with the same one-line MPL-2.0 SPDX header as the other files there (copy it from one). Everything else is AGPL-3.0-or-later and needs no header. `REUSE.toml` maps each path to its licence; CI runs `reuse lint`. Never copy third-party code or assets into the repo without checking their licence (#526, #532)
 - Under `src/pages/`, prefix test files with `_` (`_purge-score.test.ts`). Astro builds every other `.ts` file there as a route, tests included; `src/pages/_test-files-stay-out-of-routes.test.ts` enforces this

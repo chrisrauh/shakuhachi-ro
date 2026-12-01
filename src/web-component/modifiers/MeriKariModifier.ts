@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * MeriKariModifier - Meri and kari marks for shakuhachi notation
  *

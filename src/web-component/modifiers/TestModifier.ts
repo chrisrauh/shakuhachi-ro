@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * TestModifier - Simple test implementation of Modifier base class
  *

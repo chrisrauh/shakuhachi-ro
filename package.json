@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "description": "Shakuhachi score renderer - vanilla TypeScript implementation",
   "type": "module",
+  "license": "AGPL-3.0-or-later AND MPL-2.0",
   "private": true,
   "scripts": {
     "predev": "npm run build:wc",

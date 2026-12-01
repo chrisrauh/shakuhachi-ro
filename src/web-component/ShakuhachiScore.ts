@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * Web Component for embeddable shakuhachi score rendering
  *

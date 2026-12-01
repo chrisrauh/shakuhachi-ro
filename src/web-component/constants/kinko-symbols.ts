@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * Symbol Mappings for Shakuhachi Notation
  *

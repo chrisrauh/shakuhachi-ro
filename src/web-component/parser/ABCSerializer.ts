@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * ABCSerializer - Converts shakuhachi JSON format to ABC notation
  *

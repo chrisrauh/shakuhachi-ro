@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * Kinko-ryū fingering table for a D shakuhachi (1.8 shaku)
  *

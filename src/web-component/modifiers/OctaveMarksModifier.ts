@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * OctaveMarksModifier - Octave indicator for shakuhachi notation
  *

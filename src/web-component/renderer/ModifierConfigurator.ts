@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * ModifierConfigurator - Configures note modifiers based on render options
  *

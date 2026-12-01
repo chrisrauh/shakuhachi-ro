@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * DurationMarksModifier - How long a note is, in Kinko notation
  *

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * SVGRenderer - Core SVG rendering context for shakuhachi notation
  *
