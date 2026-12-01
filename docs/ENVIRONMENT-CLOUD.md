@@ -139,7 +139,7 @@ Without the proxy flag, every client-side Supabase call fails with `TypeError: F
   });
   ```
 
-  Before `browser.close()`, call `await page.unrouteAll({ behavior: 'ignoreErrors' })`, or requests still in flight crash the script. Sign in through the header's Log In dialog (`#auth-login`, `#auth-email`, `#auth-password`, `#auth-submit`) with `TEST_EMAIL` and `TEST_PASSWORD`. Put back anything you change on the shared test scores.
+  Before `browser.close()`, call `await page.unrouteAll({ behavior: 'ignoreErrors' })`, or requests still in flight crash the script. Sign in on `/login` (`#auth-email`, `#auth-password`, `#auth-submit`) with `TEST_EMAIL` and `TEST_PASSWORD`. Put back anything you change on the shared test scores.
 
 - **Before/after:** capture "before" by running the same script with your changes stashed (`git stash`, then `git stash pop`), against the same running dev server. Check the "before" images actually loaded — a failed fetch makes the comparison meaningless.
 

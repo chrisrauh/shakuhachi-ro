@@ -4,10 +4,7 @@ import { STRING_FACTORIES } from '../constants/strings';
 import { MenuDropdown } from './MenuDropdown';
 import { User as UserIcon, LogOut as LogOutIcon } from 'lucide';
 import { getIconHTML } from '../utils/icons';
-
-export interface AuthModalInterface {
-  show(mode: 'login' | 'signup'): void;
-}
+import { authHref } from '../utils/auth-links';
 
 const INITIALS_HINT_KEY = 'shakuhachi-auth-initials';
 
@@ -43,42 +40,40 @@ export function getInitials(email: string): string {
 }
 
 export class AuthWidget {
-  private authModal: AuthModalInterface;
   private currentUser: User | null = null;
   private menuDropdown: MenuDropdown;
-  private loginBtn: HTMLButtonElement;
-  private signupBtn: HTMLButtonElement;
+  private loginLink: HTMLAnchorElement;
+  private signupLink: HTMLAnchorElement;
   private avatarBtn: HTMLButtonElement;
   private initialsEl: HTMLElement;
 
-  constructor(containerId: string, authModal: AuthModalInterface) {
+  constructor(containerId: string) {
     const container = document.getElementById(containerId);
     if (!container) {
       throw new Error(STRING_FACTORIES.containerNotFound(containerId));
     }
-    this.authModal = authModal;
     this.menuDropdown = new MenuDropdown();
 
     // Look up required elements — throw immediately if any are missing
-    const loginBtn = document.getElementById('auth-login');
-    const signupBtn = document.getElementById('auth-signup');
+    const loginLink = document.getElementById('auth-login');
+    const signupLink = document.getElementById('auth-signup');
     const avatarBtn = document.getElementById('auth-avatar');
     const initialsEl = document.getElementById('auth-initials');
 
-    if (!loginBtn || !signupBtn || !avatarBtn || !initialsEl) {
+    if (!loginLink || !signupLink || !avatarBtn || !initialsEl) {
       throw new Error(
         'AuthWidget: required elements (#auth-login, #auth-signup, #auth-avatar, #auth-initials) not found in document',
       );
     }
 
-    this.loginBtn = loginBtn as HTMLButtonElement;
-    this.signupBtn = signupBtn as HTMLButtonElement;
+    this.loginLink = loginLink as HTMLAnchorElement;
+    this.signupLink = signupLink as HTMLAnchorElement;
     this.avatarBtn = avatarBtn as HTMLButtonElement;
     this.initialsEl = initialsEl as HTMLElement;
 
-    // Login / signup listeners — attached once, never rebuilt
-    loginBtn.addEventListener('click', () => this.authModal.show('login'));
-    signupBtn.addEventListener('click', () => this.authModal.show('signup'));
+    // Come back to this page after login or sign-up
+    this.loginLink.href = authHref('login', window.location);
+    this.signupLink.href = authHref('signup', window.location);
 
     // Avatar click: toggle dropdown
     // e.stopPropagation() is required — without it the document-level click-outside
@@ -124,27 +119,20 @@ export class AuthWidget {
     const hint = readInitialsHint();
     if (hint) this.showLoggedIn(hint, true);
 
-    // auth-change is dispatched by AuthModal after login and by handleLogout() after logout.
-    // Session expiry goes through onAuthReady → setUser(), NOT through this event.
-    window.addEventListener('auth-change', ((e: CustomEvent) => {
-      if (e.detail !== null) {
-        this.currentUser = e.detail;
-        const initials = getInitials(e.detail.email ?? '');
-        writeInitialsHint(initials);
-        this.showLoggedIn(initials);
-      } else {
-        this.currentUser = null;
-        clearInitialsHint(); // no-op when called after handleLogout() — kept for safety
-        this.showLoggedOut();
-      }
-    }) as EventListener);
+    // auth-change is dispatched by handleLogout(). Session expiry goes through
+    // onAuthReady → setUser(), NOT through this event. Login happens on its own
+    // page, which then loads the page the user came from.
+    window.addEventListener('auth-change', () => {
+      this.currentUser = null;
+      this.showLoggedOut();
+    });
   }
 
   private showLoggedIn(initials: string, disabled = false): void {
     this.initialsEl.textContent = initials;
     this.avatarBtn.disabled = disabled; // DOM property (not setAttribute) to avoid "false" string footgun
-    this.loginBtn.hidden = true;
-    this.signupBtn.hidden = true;
+    this.loginLink.hidden = true;
+    this.signupLink.hidden = true;
     this.avatarBtn.hidden = false;
   }
 
@@ -153,8 +141,8 @@ export class AuthWidget {
     // synchronously (dispatchEvent is sync), so aria state is clean before hidden is set
     this.menuDropdown.hide();
     this.avatarBtn.hidden = true;
-    this.loginBtn.hidden = false;
-    this.signupBtn.hidden = false;
+    this.loginLink.hidden = false;
+    this.signupLink.hidden = false;
   }
 
   public setUser(user: User | null): void {

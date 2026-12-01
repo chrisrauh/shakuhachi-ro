@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AuthForm from '../components/AuthForm.astro';
+
+// Static: the form logs in from the browser, so the page reads no request
+export const prerender = true;
+---
+
+<Layout title="Log In - Shakuhachi.ro" currentPage="browse">
+  <AuthForm mode="login" />
+</Layout>
