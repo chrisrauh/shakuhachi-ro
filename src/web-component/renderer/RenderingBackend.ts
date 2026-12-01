@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * RenderingBackend - The drawing primitives notes and modifiers draw with
  *

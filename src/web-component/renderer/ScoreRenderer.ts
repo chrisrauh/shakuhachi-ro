@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * ScoreRenderer - High-level API for rendering shakuhachi scores
  *

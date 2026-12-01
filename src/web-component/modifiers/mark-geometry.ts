@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * Where marks sit around a note. The modifiers that draw them and the layout
  * that leaves room for them read the same values, so changing a mark's offset

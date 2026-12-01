@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * ColumnLayoutCalculator - Calculates column layout and note positioning
  *

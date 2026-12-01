@@ -389,7 +389,12 @@ This is a personal project. For development workflow, see [CLAUDE.md](./CLAUDE.m
 
 ## License
 
-See LICENSES.md
+- The renderer library (`src/web-component/`) is under the [Mozilla Public License 2.0](./LICENSES/MPL-2.0.txt). You can use it in an app under any licence. If you change its files, your changed files must stay under MPL-2.0.
+- The rest of the code (the shakuhachi.ro platform) is under the [GNU Affero General Public License 3.0 or later](./LICENSES/AGPL-3.0-or-later.txt). If you run a changed copy as a website, you must offer its source to its users.
+- Some files in `reference/` are by third parties, and their licence is not verified ([#532](https://github.com/chrisrauh/shakuhachi-ro/issues/532)).
+- Scores on shakuhachi.ro have their own licences, chosen by each score's author.
+
+[`REUSE.toml`](./REUSE.toml) says which licence covers each file. Check it with [`reuse lint`](https://reuse.software/).
 
 ---
 

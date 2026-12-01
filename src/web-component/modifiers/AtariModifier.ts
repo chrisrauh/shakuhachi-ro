@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * AtariModifier - Finger-pop technique indicator for shakuhachi notation
  *

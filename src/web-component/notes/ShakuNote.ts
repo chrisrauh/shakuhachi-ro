@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * ShakuNote - Core shakuhachi note class
  *

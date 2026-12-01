@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # `<shakuhachi-score>`
 
 Renders shakuhachi notation as SVG. One custom element, no framework, no build step for the consumer.
@@ -129,3 +131,7 @@ The element cleans up its renderer on disconnect.
 ## Scope
 
 This documents the element, which is the whole consumer-facing surface today. The package is `private` and publishes no entry point, so `ScoreRenderer`, `ScoreParser` and the modifiers are internal — reachable by importing their files directly within this repo, but with no stability guarantee.
+
+## License
+
+[MPL-2.0](../../LICENSES/MPL-2.0.txt). Each file in this directory carries an SPDX header that says so. You can use the renderer in an app under any licence; if you change its files, your changed files must stay under MPL-2.0. The minified bundle starts with a comment that names the licence and links to this source.

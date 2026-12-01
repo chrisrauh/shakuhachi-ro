@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * ScoreParser - Parses JSON score data into ShakuNote objects
  *

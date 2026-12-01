@@ -29,6 +29,13 @@ export default defineConfig({
     // goes stale unnoticed. The floor moves on Vite majors; check it then.
     rollupOptions: {
       external: [], // Bundle everything (no external dependencies)
+      output: {
+        // MPL-2.0 §3.2(a): whoever passes on the minified bundle must say where
+        // its source is (MPL 2.0 FAQ, Q16). `postBanner`, not `banner`: the
+        // minifier removes a `banner`, and this is added after it runs.
+        postBanner:
+          '/*! shakuhachi-score | MPL-2.0 | Source: https://github.com/chrisrauh/shakuhachi-ro/tree/main/src/web-component */',
+      },
     },
   },
 });

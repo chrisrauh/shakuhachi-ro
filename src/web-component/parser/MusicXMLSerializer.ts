@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 /**
  * MusicXMLSerializer - Converts shakuhachi JSON format to MusicXML
  *

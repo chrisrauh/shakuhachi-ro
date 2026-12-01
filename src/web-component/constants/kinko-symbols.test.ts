@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 import { describe, it, expect } from 'vitest';
 import {
   kinkoMap,
