@@ -23,6 +23,8 @@ Supabase config and the test account live in `.env` at the repo root (gitignored
 
 Use the `gh` CLI for everything — the commands in the skills are written for it.
 
+- **Session ID for the claim comment:** `echo $CLAUDE_CODE_SESSION_ID`. It is the ID that `claude --resume` takes. If it is empty, name the branch instead.
+
 ## Visual verification: chrome-devtools-mcp
 
 Use chrome-devtools-mcp for visual verification (not Bash scripts, not saving to files).
