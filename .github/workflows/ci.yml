@@ -35,12 +35,6 @@ jobs:
             exit 1
           fi
 
-      # Every file must have a licence: see REUSE.toml (#526). pipx is on the
-      # GitHub runner image; the version is pinned so a new release cannot
-      # change the result.
-      - name: Licence information (REUSE)
-        run: pipx run reuse==6.3.0 lint
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'

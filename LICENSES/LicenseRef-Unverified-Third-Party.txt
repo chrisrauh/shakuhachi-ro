@@ -1,8 +1,0 @@
-These files were made by third parties. They are kept only as reference
-material for this project.
-
-Their copyright status and licence are not verified. This project does not
-give you a licence for them, and the licences of this project (AGPL-3.0-or-later
-and MPL-2.0) do not apply to them.
-
-See https://github.com/chrisrauh/shakuhachi-ro/issues/532

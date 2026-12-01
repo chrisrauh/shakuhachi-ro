@@ -134,4 +134,4 @@ This documents the element, which is the whole consumer-facing surface today. Th
 
 ## License
 
-[MPL-2.0](../../LICENSES/MPL-2.0.txt). Each file in this directory carries an SPDX header that says so. You can use the renderer in an app under any licence; if you change its files, your changed files must stay under MPL-2.0. The minified bundle starts with a comment that names the licence and links to this source.
+[MPL-2.0](../../LICENSE-MPL). Each file in this directory carries an SPDX header that says so. You can use the renderer in an app under any licence; if you change its files, your changed files must stay under MPL-2.0. The minified bundle starts with a comment that names the licence and links to this source.
