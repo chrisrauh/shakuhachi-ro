@@ -154,7 +154,11 @@ Never work directly on main.
 gh issue edit <n> --add-assignee @me
 ```
 
-Sessions run concurrently — a terminal session and a Claude Code on the Web session select from one backlog, and #273 was built twice that way. If the issue already has an assignee, ask before proceeding. Unassign on any exit that abandons the work: `gh issue edit <n> --remove-assignee @me`.
+```bash
+gh issue comment <n> --body "Claimed by session <id>."
+```
+
+Every session assigns as the same GitHub user, so the comment is what tells which session holds the issue. Your environment guide says where to find the ID. Sessions run concurrently — a terminal session and a Claude Code on the Web session select from one backlog, and #273 was built twice that way. If the issue already has an assignee, ask before proceeding, and name the session from its claim comment. Unassign on any exit that abandons the work: `gh issue edit <n> --remove-assignee @me`.
 
 **Verify the task (code is ground truth, not the issue text):**
 

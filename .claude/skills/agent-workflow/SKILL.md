@@ -33,6 +33,10 @@ Sessions run concurrently — a terminal session and a Claude Code on the Web se
    ```bash
    gh issue edit <n> --add-assignee @me
    ```
+   Then comment with your session ID, so others can tell which session holds it. Your environment guide says where to find the ID:
+   ```bash
+   gh issue comment <n> --body "Claimed by session <id>."
+   ```
 6. Announce: `"Working on: #<n> [issue title]"`
 7. If no list returns anything: report back and stop — do not pick `autonomy:medium` or `autonomy:low`
 
