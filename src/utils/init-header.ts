@@ -13,19 +13,16 @@ import {
 } from 'lucide';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { NotationFontSwitcher } from '../components/NotationFontSwitcher';
-import {
-  AuthWidget,
-  type AuthModalInterface,
-} from '../components/AuthComponents';
-import { AuthModal } from '../components/AuthModal';
+import { AuthWidget } from '../components/AuthComponents';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { MobileMenu, type MenuItem } from '../components/MobileMenu';
 import { onAuthReady, signOut } from '../api/auth';
 import { getIconHTML } from './icons';
 import { startNewScore } from './create-score-handler';
+import { authHref } from './auth-links';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
-export function buildNavItems(authModal: AuthModalInterface): MenuItem[] {
+export function buildNavItems(): MenuItem[] {
   return [
     {
       id: 'browse',
@@ -36,16 +33,13 @@ export function buildNavItems(authModal: AuthModalInterface): MenuItem[] {
     {
       id: 'create',
       label: 'Create score',
-      action: () => startNewScore(authModal),
+      action: () => startNewScore(),
       icon: getIconHTML(Plus),
     },
   ];
 }
 
-export function buildAuthItems(
-  user: SupabaseUser | null,
-  authModal: AuthModalInterface,
-): MenuItem[] {
+export function buildAuthItems(user: SupabaseUser | null): MenuItem[] {
   return user
     ? [
         {
@@ -67,13 +61,13 @@ export function buildAuthItems(
         {
           id: 'login',
           label: 'Log In',
-          action: () => authModal.show('login'),
+          href: authHref('login', window.location),
           icon: getIconHTML(LogIn),
         },
         {
           id: 'signup',
           label: 'Sign Up',
-          action: () => authModal.show('signup'),
+          href: authHref('signup', window.location),
           icon: getIconHTML(UserPlus),
         },
       ];
@@ -107,21 +101,11 @@ export function buildUtilityItems(): MenuItem[] {
   ];
 }
 
-function standardMenuBuilder(
-  user: SupabaseUser | null,
-  authModal: AuthModalInterface,
-): MenuItem[][] {
-  return [
-    buildNavItems(authModal),
-    buildAuthItems(user, authModal),
-    buildUtilityItems(),
-  ];
+function standardMenuBuilder(user: SupabaseUser | null): MenuItem[][] {
+  return [buildNavItems(), buildAuthItems(user), buildUtilityItems()];
 }
 
-function scoreEditMenuBuilder(
-  user: SupabaseUser | null,
-  authModal: AuthModalInterface,
-): MenuItem[][] {
+function scoreEditMenuBuilder(user: SupabaseUser | null): MenuItem[][] {
   let isOwner = false;
   try {
     const dataEl = document.getElementById('score-data');
@@ -156,15 +140,15 @@ function scoreEditMenuBuilder(
 
   return [
     ...(extraItems.length > 0 ? [extraItems] : []),
-    buildNavItems(authModal),
-    buildAuthItems(user, authModal),
+    buildNavItems(),
+    buildAuthItems(user),
     buildUtilityItems(),
   ];
 }
 
 const MENU_BUILDERS: Record<
   string,
-  (user: SupabaseUser | null, authModal: AuthModalInterface) => MenuItem[][]
+  (user: SupabaseUser | null) => MenuItem[][]
 > = {
   standard: standardMenuBuilder,
   'score-edit': scoreEditMenuBuilder,
@@ -189,13 +173,12 @@ export function initHeader(): void {
     );
   }
 
-  const authModal = new AuthModal();
   confirmDialog = new ConfirmDialog();
-  const authWidget = new AuthWidget('auth-widget', authModal);
+  const authWidget = new AuthWidget('auth-widget');
   const mobileMenu = new MobileMenu('mobile-menu');
 
   const desktopCreateBtn = document.getElementById('desktop-create-btn');
-  desktopCreateBtn?.addEventListener('click', () => startNewScore(authModal));
+  desktopCreateBtn?.addEventListener('click', () => startNewScore());
 
   const menuContainer = document.getElementById('mobile-menu');
   const menuType = menuContainer?.dataset.menuType ?? 'standard';
@@ -203,6 +186,6 @@ export function initHeader(): void {
 
   onAuthReady((user) => {
     authWidget.setUser(user);
-    mobileMenu.setItems(builder(user, authModal));
+    mobileMenu.setItems(builder(user));
   });
 }

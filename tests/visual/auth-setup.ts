@@ -22,18 +22,14 @@ setup('authenticate', async ({ page }) => {
 
   fs.mkdirSync(path.dirname(AUTH_FILE), { recursive: true });
 
-  await page.goto('/');
-  await page.waitForSelector('button:has-text("Log In")', { state: 'visible' });
-  await page.locator('button:has-text("Log In")').first().click();
-
+  await page.goto('/login');
   await page.waitForSelector('#auth-email', { state: 'visible' });
   await page.fill('#auth-email', TEST_EMAIL);
   await page.fill('#auth-password', TEST_PASSWORD);
   await page.click('#auth-submit');
 
-  // Wait for confirmed authentication, not for the modal to close: the modal
-  // hides on submit whether or not the credentials were accepted, so it says
-  // nothing about the session. The avatar must also be *enabled* — AuthWidget
+  // Wait for confirmed authentication: the login page goes to `/` after a
+  // successful login, and the header shows the avatar. It must be *enabled* — AuthWidget
   // speculatively renders a disabled avatar from a localStorage hint before
   // auth resolves (`showLoggedIn(initials, true)`), so visibility alone is
   // satisfied while the session is still missing.

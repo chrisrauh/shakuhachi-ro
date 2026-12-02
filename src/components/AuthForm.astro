@@ -1,0 +1,137 @@
+---
+/**
+ * The login or sign-up form, on its own page (/login, /signup), so it can be
+ * linked to and filled by password managers (#531).
+ */
+import type { AuthMode } from '../utils/auth-links';
+
+interface Props {
+  mode: AuthMode;
+}
+
+const { mode } = Astro.props;
+const isLogin = mode === 'login';
+const title = isLogin ? 'Log In' : 'Sign Up';
+---
+
+<section class="auth-page" aria-labelledby="auth-title">
+  <h1 id="auth-title" class="auth-title">
+    {title}
+  </h1>
+
+  <form id="auth-form" class="auth-form" data-mode={mode}>
+    <div class="auth-field">
+      <label for="auth-email" class="auth-label">
+        Email
+      </label>
+      <input
+        type="email"
+        id="auth-email"
+        name="email"
+        autocomplete="username"
+        required
+        class="auth-input"
+      />
+    </div>
+    <div class="auth-field">
+      <label for="auth-password" class="auth-label">
+        Password
+      </label>
+      <input
+        type="password"
+        id="auth-password"
+        name="password"
+        autocomplete={isLogin ? 'current-password' : 'new-password'}
+        required
+        minlength="6"
+        class="auth-input"
+      />
+    </div>
+    <p id="auth-error" class="auth-error" role="alert" hidden></p>
+    <button type="submit" id="auth-submit" class="btn btn-primary auth-submit">
+      <span class="btn-text">{title}</span>
+    </button>
+  </form>
+
+  <p id="auth-status" class="auth-status" role="status" hidden>
+    Check your email to confirm your account, then log in.
+  </p>
+
+  <p class="auth-switch">
+    {isLogin ? 'Need an account?' : 'Already have an account?'}{' '}
+    <a
+      id="auth-switch"
+      class="btn btn-link"
+      href={isLogin ? '/signup' : '/login'}
+    >
+      <span class="btn-text">{isLogin ? 'Sign up' : 'Log in'}</span>
+    </a>
+  </p>
+</section>
+
+<script>
+  import { initAuthForm } from './AuthForm';
+  initAuthForm();
+</script>
+
+<style>
+  .auth-page {
+    max-width: var(--size-dialog-max-width);
+    margin: var(--spacing-large) auto;
+  }
+
+  .auth-title {
+    margin: 0 0 var(--spacing-large);
+    font-size: var(--font-size-x-large);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+  }
+
+  .auth-form {
+    display: grid;
+    gap: var(--spacing-medium);
+  }
+
+  .auth-label {
+    display: block;
+    margin-bottom: var(--spacing-x-small);
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+  }
+
+  .auth-input {
+    width: 100%;
+    /* Raises the text so its capitals are centred in the field, keeping the
+       field's height (see --font-sans-cap-offset) */
+    padding: calc(var(--spacing-x-small) - var(--font-sans-cap-offset))
+      var(--spacing-small)
+      calc(var(--spacing-x-small) + var(--font-sans-cap-offset));
+    border: var(--input-border-width) solid var(--input-border-color);
+    border-radius: var(--input-border-radius-medium);
+    background: var(--input-background-color);
+    color: var(--input-color);
+    font-size: var(--input-font-size-compact);
+    box-sizing: border-box;
+  }
+
+  .auth-error {
+    margin: 0;
+    color: var(--color-text-danger);
+  }
+
+  .auth-submit {
+    width: 100%;
+  }
+
+  .auth-status {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  .auth-switch {
+    margin: var(--spacing-large) 0 0;
+    text-align: center;
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+  }
+</style>

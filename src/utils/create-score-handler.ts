@@ -1,7 +1,7 @@
 import { createScore } from '../api/scores';
 import { getCurrentUser } from '../api/auth';
 import { generateUniqueRandomSlug } from './slug';
-import type { AuthModalInterface } from '../components/AuthComponents';
+import { authHref } from './auth-links';
 import { toast } from '../components/Toast';
 
 export interface CreateEmptyScoreResult {
@@ -36,12 +36,11 @@ export async function createEmptyScore(): Promise<CreateEmptyScoreResult> {
  * Single entry point for all "Create score" UI actions.
  * Checks auth, creates an empty score, and navigates to the editor.
  */
-export async function startNewScore(
-  authModal: AuthModalInterface,
-): Promise<void> {
+export async function startNewScore(): Promise<void> {
   const { user } = await getCurrentUser();
   if (!user) {
-    authModal.show('login');
+    // After login the user comes back here and taps Create again (#531)
+    window.location.href = authHref('login', window.location);
     return;
   }
 

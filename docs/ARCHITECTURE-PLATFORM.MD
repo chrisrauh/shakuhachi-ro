@@ -35,6 +35,10 @@ SSR with embedded renderer. Server fetches score by slug, embeds JSON. Client in
 
 **Fork flow:** User clicks "Fork" → `forkScore()` API call → new score created → redirect to `/score/[slug]/edit`
 
+### Login and Sign-up Pages (`/login`, `/signup`)
+
+Statically prerendered. One form component, `AuthForm.astro` / `AuthForm.ts`, in login or sign-up mode. They are pages, not a modal, so that you can link to them and password managers can open and fill them (#531, after Brad Frost's [Don't Get Clever with Login Forms](https://bradfrost.com/blog/post/dont-get-clever-with-login-forms/)). The header's Log In and Sign Up links add `?next=<current page>`; after login the form goes there. `safeNextPath()` in `src/utils/auth-links.ts` accepts only a page on this site, so `next` cannot send a user to another site. A logged-in visitor goes to `next` at once. If sign-up gives no session (the project wants the email confirmed first), the page says so instead of leaving.
+
 ### Score Edit Page (`/score/[slug]/edit`)
 
 Edit-only. Returns 404 for missing scores — score creation goes through `startNewScore()` which calls the API and redirects here (see Data Flow). The page fills the viewport on every screen size (`fullHeightOnMobile`): a toolbar (Details, Source, save status, Save) and a status line over the score, rendered in one column, which scrolls inside the page. A cursor between notes or a highlighted note is drawn over the score, moved by taps and the arrow keys; the page places them from where the renderer reports drawing each note (`getNoteBoxes()`). The source view replaces the score and shows it as JSON, MusicXML or ABC, converted when the format changes. The score is stored as JSON; the other two are views of it, and a way to paste a score in, with a line that says what they don't keep (#459). Palette edits work in every view; in MusicXML and ABC they write the source again from the score's data. While the source can't be read, palette edits do nothing and the last readable render stays. Save always writes JSON. Title, composer, description and licence live in the details dialog. The slug is fixed at creation and a title change does not move it, so shared links keep working. Per-slug localStorage autosave. Save writes to Supabase and stays on the page. The visual editor (#437) is being built on this page in parts.
@@ -47,7 +51,7 @@ Header concerns are split across three layers:
 
 - **`Layout.astro`** owns the document shell only (doctype, `<head>`, body wrapper). It contains no header logic and delegates to `SiteHeader.astro`.
 - **`SiteHeader.astro`** contains the header HTML and CSS. Its `<script>` tag calls `initHeader()` once on page load. Accepts a `mobileMenuType` prop (`'standard'` | `'score-edit'`) which is written to a `data-menu-type` attribute on the mobile menu element.
-- **`src/utils/init-header.ts`** — `initHeader()` wires up all header interactivity: ThemeSwitcher, AuthModal, AuthWidget, MobileMenu, and the desktop create button.
+- **`src/utils/init-header.ts`** — `initHeader()` wires up all header interactivity: ThemeSwitcher, ConfirmDialog, AuthWidget, MobileMenu, and the desktop create button.
 
 **Mobile menu dispatch:** `MobileMenu` reads `data-menu-type` and dispatches to a `MENU_BUILDERS` map to determine which items to render. `mobileMenuType='score-edit'` adds owner-conditional Edit and Delete items to the mobile menu.
 
@@ -58,7 +62,7 @@ Header concerns are split across three layers:
 **Score creation:**
 
 ```
-"Create" UI action → startNewScore(authModal) → auth check (prompts login if needed)
+"Create" UI action → startNewScore() → auth check (logged out: go to /login?next=<this page>, then tap Create again)
   → createEmptyScore() → Supabase creates score with random slug
   → redirect to /score/[slug]/edit
 User edits details + notation → score re-renders → autosave to localStorage → save to Supabase
@@ -140,9 +144,9 @@ session to the shared Supabase client; see AUTH-SESSION-STORAGE.md.
 - `src/api/auth.ts` — auth API wrapper
 - `src/api/supabase.ts` — Supabase client, loaded on first use through `getSupabase()`. supabase-js is ~41 KB gzipped, the largest script on the site, so pages download it only when they need it. `onAuthReady()` reads the stored session key in `localStorage` first: a visitor with no session is reported signed out without loading the client, so a signed-out reader of a score or content page never downloads it. The library page always fetches scores, so it imports `src/api/supabase-client.ts` (which creates the client) directly, and supabase-js downloads with the page instead of after it. Never import `@supabase/supabase-js` for anything but types outside `supabase-client.ts`, and import `supabase-client.ts` only from a page that always needs it: a static import from shared code puts it back on every page
 - `src/pages/api/purge-score.ts` — the only endpoint that reads an `Authorization` header
-- `src/components/AuthComponents.ts` — login/signup UI (base auth components)
-
-**AuthWidget / AuthModal decoupling:** AuthWidget accepts any object implementing `AuthModalInterface`. This decouples AuthWidget from `AuthModal`'s concrete implementation, allowing the modal to be substituted or tested independently.
+- `src/components/AuthComponents.ts` — `AuthWidget`: the header's Log In and Sign Up links, or the avatar menu
+- `src/components/AuthForm.astro` / `AuthForm.ts` — the form on `/login` and `/signup`
+- `src/utils/auth-links.ts` — the links to those pages, and the `next` check
 
 ## Database Schema
 
@@ -193,7 +197,7 @@ Vanilla TypeScript classes with a simple `constructor(containerId) → render() 
 
 - `ThemeSwitcher.ts` — light/dark mode toggle
 - `AuthComponents.ts` — base auth components, including `AuthWidget` (user avatar / auth state display)
-- `AuthModal.ts` — login/signup modal (extracted from AuthComponents.ts; decoupled via `AuthModalInterface`)
+- `AuthForm.ts` — the login and sign-up form on `/login` and `/signup`
 - `MenuDropdown.ts` — shared dropdown UI used by MobileMenu and AuthWidget avatar
 - `MobileMenu.ts` — mobile navigation (type-aware via `data-menu-type`)
 - `ScoreLibrary.ts` — browse page grid (fetches and renders all scores client-side)
@@ -206,7 +210,7 @@ Vanilla TypeScript classes with a simple `constructor(containerId) → render() 
 
 **Utilities (`src/utils/`):**
 
-- `init-header.ts` — centralizes header initialization (ThemeSwitcher, AuthModal, AuthWidget, MobileMenu, desktop create button)
+- `init-header.ts` — centralizes header initialization (ThemeSwitcher, ConfirmDialog, AuthWidget, MobileMenu, desktop create button)
 - `create-score-handler.ts` — score creation coordinator: `createEmptyScore()` (pure data, creates score in Supabase) + `startNewScore()` (auth check → create → navigate)
 - `icons.ts` — `getIconHTML()` helper for lucide icons
 

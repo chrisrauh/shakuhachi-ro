@@ -30,8 +30,6 @@ describe('getInitials', () => {
 
 // vi.mock must be at top level — not inside beforeEach — for Vitest hoisting to work
 vi.mock('../api/auth', () => ({
-  signIn: vi.fn(),
-  signUp: vi.fn(),
   signOut: vi.fn(),
 }));
 
@@ -40,40 +38,22 @@ const INITIALS_HINT_KEY = 'shakuhachi-auth-initials';
 describe('AuthWidget avatar render', () => {
   const FIXTURE_HTML = `
     <div id="test-auth-widget">
-      <button id="auth-login" class="btn btn-small btn-primary">
+      <a id="auth-login" class="btn btn-small btn-primary" href="/login">
         <span class="btn-text">Log In</span>
-      </button>
-      <button id="auth-signup" class="btn btn-small btn-neutral">
+      </a>
+      <a id="auth-signup" class="btn btn-small btn-neutral" href="/signup">
         <span class="btn-text">Sign Up</span>
-      </button>
+      </a>
       <button id="auth-avatar" class="btn btn-icon auth-avatar-btn" hidden
         aria-label="Account menu" aria-expanded="false" aria-haspopup="menu">
         <span class="btn-text" id="auth-initials"></span>
       </button>
     </div>
-    <!-- AuthModal shell — required by AuthModal constructor -->
-    <dialog id="auth-modal">
-      <h2 id="auth-modal-title"></h2>
-      <form id="auth-form">
-        <input type="email" id="auth-email" />
-        <input type="password" id="auth-password" />
-        <div id="auth-error" hidden></div>
-        <button id="auth-submit" type="submit"><span class="btn-text">Log In</span></button>
-        <button id="auth-cancel" type="button"><span class="btn-text">Cancel</span></button>
-        <button id="auth-toggle" type="button"><span class="btn-text">Sign up</span></button>
-      </form>
-    </dialog>
   `;
 
   beforeEach(() => {
     document.body.innerHTML = FIXTURE_HTML;
     localStorage.clear();
-    // jsdom does not implement showModal/close
-    const dialog = document.getElementById('auth-modal') as HTMLDialogElement;
-    if (dialog) {
-      dialog.showModal = vi.fn();
-      dialog.close = vi.fn();
-    }
   });
 
   afterEach(() => {
@@ -82,15 +62,13 @@ describe('AuthWidget avatar render', () => {
 
   it('renders avatar button with initials when user is set', async () => {
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
-    const widget = new AuthWidget('test-auth-widget', authModal);
+    const widget = new AuthWidget('test-auth-widget');
     widget.setUser({ email: 'chris@example.com' } as unknown as User);
 
     const avatarBtn = document.getElementById(
       'auth-avatar',
     ) as HTMLButtonElement;
-    const loginBtn = document.getElementById('auth-login') as HTMLButtonElement;
+    const loginBtn = document.getElementById('auth-login') as HTMLAnchorElement;
     const signupBtn = document.getElementById(
       'auth-signup',
     ) as HTMLButtonElement;
@@ -102,15 +80,13 @@ describe('AuthWidget avatar render', () => {
 
   it('does not render avatar button when no user is set', async () => {
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
-    const widget = new AuthWidget('test-auth-widget', authModal);
+    const widget = new AuthWidget('test-auth-widget');
     widget.setUser(null);
 
     const avatarBtn = document.getElementById(
       'auth-avatar',
     ) as HTMLButtonElement;
-    const loginBtn = document.getElementById('auth-login') as HTMLButtonElement;
+    const loginBtn = document.getElementById('auth-login') as HTMLAnchorElement;
     const signupBtn = document.getElementById(
       'auth-signup',
     ) as HTMLButtonElement;
@@ -122,9 +98,7 @@ describe('AuthWidget avatar render', () => {
   it('renders speculative disabled avatar on construction when hint is present', async () => {
     localStorage.setItem(INITIALS_HINT_KEY, 'CR');
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
-    new AuthWidget('test-auth-widget', authModal);
+    new AuthWidget('test-auth-widget');
 
     const avatarBtn = document.getElementById(
       'auth-avatar',
@@ -138,14 +112,12 @@ describe('AuthWidget avatar render', () => {
     document.body.innerHTML = FIXTURE_HTML;
 
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
-    new AuthWidget('test-auth-widget', authModal);
+    new AuthWidget('test-auth-widget');
 
     const avatarBtn = document.getElementById(
       'auth-avatar',
     ) as HTMLButtonElement;
-    const loginBtn = document.getElementById('auth-login') as HTMLButtonElement;
+    const loginBtn = document.getElementById('auth-login') as HTMLAnchorElement;
     const signupBtn = document.getElementById(
       'auth-signup',
     ) as HTMLButtonElement;
@@ -154,36 +126,32 @@ describe('AuthWidget avatar render', () => {
     expect(avatarBtn.hidden).toBe(true);
   });
 
-  it('shows avatar when auth-change event fires with a user', async () => {
+  it('links to login and sign-up pages that come back to this page', async () => {
+    window.history.replaceState(null, '', '/score/test');
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
-    new AuthWidget('test-auth-widget', authModal);
+    new AuthWidget('test-auth-widget');
 
-    window.dispatchEvent(
-      new CustomEvent('auth-change', {
-        detail: { email: 'chris@example.com' },
-      }),
-    );
+    const href = (id: string) =>
+      document.getElementById(id)!.getAttribute('href');
+    expect(href('auth-login')).toBe('/login?next=%2Fscore%2Ftest');
+    expect(href('auth-signup')).toBe('/signup?next=%2Fscore%2Ftest');
+    window.history.replaceState(null, '', '/');
+  });
 
-    const avatarBtn = document.getElementById(
-      'auth-avatar',
-    ) as HTMLButtonElement;
-    const loginBtn = document.getElementById('auth-login') as HTMLButtonElement;
-    const signupBtn = document.getElementById(
-      'auth-signup',
-    ) as HTMLButtonElement;
-    expect(avatarBtn.hidden).toBe(false);
-    expect(loginBtn.hidden).toBe(true);
-    expect(signupBtn.hidden).toBe(true);
-    expect(document.getElementById('auth-initials')!.textContent).toBe('CH');
+  it('shows the login links again when auth-change reports a logout', async () => {
+    const { AuthWidget } = await import('./AuthComponents');
+    const widget = new AuthWidget('test-auth-widget');
+    widget.setUser({ email: 'chris@example.com' } as unknown as User);
+
+    window.dispatchEvent(new CustomEvent('auth-change', { detail: null }));
+
+    expect(document.getElementById('auth-avatar')!.hidden).toBe(true);
+    expect(document.getElementById('auth-login')!.hidden).toBe(false);
   });
 
   it('writes initials hint to localStorage when setUser is called with a user', async () => {
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
-    const widget = new AuthWidget('test-auth-widget', authModal);
+    const widget = new AuthWidget('test-auth-widget');
     widget.setUser({ email: 'chris@example.com' } as unknown as User);
 
     expect(localStorage.getItem(INITIALS_HINT_KEY)).toBe('CH');
@@ -192,9 +160,7 @@ describe('AuthWidget avatar render', () => {
   it('removes initials hint from localStorage when setUser is called with null', async () => {
     localStorage.setItem(INITIALS_HINT_KEY, 'CR');
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
-    const widget = new AuthWidget('test-auth-widget', authModal);
+    const widget = new AuthWidget('test-auth-widget');
     widget.setUser(null);
 
     expect(localStorage.getItem(INITIALS_HINT_KEY)).toBeNull();
@@ -206,10 +172,8 @@ describe('AuthWidget avatar render', () => {
     });
 
     const { AuthWidget } = await import('./AuthComponents');
-    const { AuthModal } = await import('./AuthModal');
-    const authModal = new AuthModal();
 
-    expect(() => new AuthWidget('test-auth-widget', authModal)).not.toThrow();
+    expect(() => new AuthWidget('test-auth-widget')).not.toThrow();
 
     vi.restoreAllMocks();
   });

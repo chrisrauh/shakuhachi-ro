@@ -95,25 +95,28 @@ describe('createEmptyScore', () => {
 });
 
 describe('startNewScore', () => {
-  const mockAuthModal = { show: vi.fn() };
-
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(window, 'location', {
-      value: { href: '/' },
+      value: {
+        href: '/',
+        origin: 'https://shakuhachi.ro',
+        pathname: '/score/test',
+        search: '',
+      },
       writable: true,
     });
   });
 
-  it('opens auth modal and does not call createEmptyScore when unauthenticated', async () => {
+  it('goes to the login page, and back here after, when unauthenticated', async () => {
     const { getCurrentUser } = await import('../api/auth');
     const { generateUniqueRandomSlug } = await import('./slug');
 
     vi.mocked(getCurrentUser).mockResolvedValue({ user: null, error: null });
 
-    await startNewScore(mockAuthModal);
+    await startNewScore();
 
-    expect(mockAuthModal.show).toHaveBeenCalledWith('login');
+    expect(window.location.href).toBe('/login?next=%2Fscore%2Ftest');
     expect(generateUniqueRandomSlug).not.toHaveBeenCalled();
   });
 
@@ -131,7 +134,7 @@ describe('startNewScore', () => {
       error: new Error('Slug failed'),
     });
 
-    await startNewScore(mockAuthModal);
+    await startNewScore();
 
     expect(toast.error).toHaveBeenCalled();
     expect(window.location.href).toBe('/');
@@ -155,9 +158,8 @@ describe('startNewScore', () => {
       error: null,
     });
 
-    await startNewScore(mockAuthModal);
+    await startNewScore();
 
-    expect(mockAuthModal.show).not.toHaveBeenCalled();
     expect(window.location.href).toBe('/score/flowing-crane/edit');
   });
 });
