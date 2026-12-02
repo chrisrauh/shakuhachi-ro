@@ -133,7 +133,11 @@ const {
         font-family: var(--font-sans);
         background: var(--page-background-color);
         color: var(--color-text-primary);
-        min-height: 100vh;
+        /* dvh, not vh: on phones and tablets a vh height includes the area
+           under the browser's toolbars, so a short page would scroll by their
+           height (#537), and a full-height page would push its bottom out of
+           view */
+        min-height: 100dvh;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
@@ -149,7 +153,7 @@ const {
       }
 
       body.full-height {
-        height: 100vh;
+        height: 100dvh;
         display: flex;
         flex-direction: column;
       }
@@ -165,19 +169,13 @@ const {
       @media (max-width: 768px) {
         body.full-height:not(.full-height-on-mobile) {
           height: auto;
-          min-height: 100vh;
+          min-height: 100dvh;
         }
 
         body.full-height:not(.full-height-on-mobile) main {
           flex: none;
           overflow: visible;
         }
-      }
-
-      /* The visible viewport, not 100vh, which on phones includes the area
-         under the browser's toolbars and would push the bottom out of view */
-      body.full-height-on-mobile {
-        height: 100dvh;
       }
 
       main {
