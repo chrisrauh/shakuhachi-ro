@@ -108,6 +108,12 @@
   height: var(--size-toolbar-item);
 }
 
+/* Large button - the height of a form field, for a form's main action, and an
+   easier target on a phone */
+.btn-large {
+  height: var(--input-height-medium);
+}
+
 /* Auth avatar button - circular icon button showing user initials */
 .auth-avatar-btn {
   border-radius: var(--border-radius-circle);
