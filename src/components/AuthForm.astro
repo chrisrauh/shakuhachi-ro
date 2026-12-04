@@ -48,7 +48,11 @@ const title = isLogin ? 'Log In' : 'Sign Up';
       />
     </div>
     <p id="auth-error" class="auth-error" role="alert" hidden></p>
-    <button type="submit" id="auth-submit" class="btn btn-primary auth-submit">
+    <button
+      type="submit"
+      id="auth-submit"
+      class="btn btn-large btn-primary auth-submit"
+    >
       <span class="btn-text">{title}</span>
     </button>
   </form>
@@ -101,6 +105,8 @@ const title = isLogin ? 'Log In' : 'Sign Up';
 
   .auth-input {
     width: 100%;
+    /* The same height as the submit button (.btn-large) */
+    height: var(--input-height-medium);
     /* Raises the text so its capitals are centred in the field, keeping the
        field's height (see --font-sans-cap-offset) */
     padding: calc(var(--spacing-x-small) - var(--font-sans-cap-offset))
@@ -121,6 +127,8 @@ const title = isLogin ? 'Log In' : 'Sign Up';
 
   .auth-submit {
     width: 100%;
+    /* More space than between the fields, so the action stands apart */
+    margin-top: var(--spacing-x-small);
   }
 
   .auth-status {
