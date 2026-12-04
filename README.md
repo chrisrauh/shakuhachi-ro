@@ -21,14 +21,14 @@ The platform is powered by a standalone TypeScript/SVG renderer that you can use
 
 ### Features
 
-- **Simple API** - Render scores with one line of code
-- **SVG Rendering** - Clean, scalable vector graphics
+- **One-call rendering** - Render a score from a MusicXML URL or from ScoreData in one call
+- **SVG Rendering** - Draws the score as SVG
 - **Vertical Layout** - Traditional Japanese vertical columns (縦書き) reading right-to-left
 - **Kinko Notation** - Support for ロ (ro), ツ (tsu), レ (re), チ (chi), リ (ri), etc.
 - **Modifiers** - Octave marks (乙甲), meri/kari pitch marks, atari technique marks
 - **MusicXML Import** - Load scores from MusicXML files
-- **Type-Safe** - Full TypeScript support with comprehensive type definitions
-- **Zero Framework Dependencies** - Pure vanilla TypeScript/JavaScript
+- **TypeScript** - Written in TypeScript, with type definitions
+- **No runtime dependencies** - Needs no framework or other library
 
 ## Quick Start
 
@@ -47,7 +47,7 @@ Visit http://localhost:3000 (or port shown in terminal)
 
 ## Usage
 
-### Simple One-Line Rendering
+### Render a Score
 
 ```javascript
 import { renderScoreFromURL } from 'shakuhachi-ro';
@@ -121,9 +121,9 @@ const fullScore = {
 await renderScore(container, fullScore);
 ```
 
-### Web Component (Embed on Any Website)
+### Web Component
 
-The easiest way to embed shakuhachi notation on any website:
+To embed shakuhachi notation on a web page:
 
 ```html
 <!-- Include the script once -->
@@ -308,7 +308,6 @@ Key principles:
 
 - **Separation of Concerns** - Each component has one responsibility
 - **Data vs Presentation** - Score data is separate from rendering
-- **Type Safety** - Full TypeScript support
 - **VexFlow Patterns** - Constructor + options, fluent API, explicit render()
 
 See [docs/ARCHITECTURE-RENDERER.MD](./docs/ARCHITECTURE-RENDERER.MD) for details.
@@ -393,7 +392,3 @@ This is a personal project. For development workflow, see [CLAUDE.md](./CLAUDE.m
 - The rest of the code (the shakuhachi.ro platform) is under the [GNU Affero General Public License 3.0 or later](./LICENSE-AGPL). If you run a changed copy as a website, you must offer its source to its users.
 - Some files in `reference/` are by third parties. The licences above do not cover them, and their status is not verified ([#532](https://github.com/chrisrauh/shakuhachi-ro/issues/532)).
 - Scores on shakuhachi.ro have their own licences, chosen by each score's author.
-
----
-
-**Built with vanilla TypeScript • No framework required • Works everywhere**

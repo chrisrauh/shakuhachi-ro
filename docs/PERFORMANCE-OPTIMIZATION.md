@@ -11,7 +11,7 @@
 - **LCP:** 1,366 ms (Target: < 1,000 ms)
 - **TTFB:** 1,028 ms ⚠️ (Target: < 600 ms)
 - **Render Delay:** 338 ms
-- **CLS:** 0.00 ✅ (Perfect!)
+- **CLS:** 0.00 ✅
 
 ### Critical Path Latency
 
@@ -526,7 +526,7 @@ jobs:
 
 - **LCP:** < 1,000 ms ✅
 - **FID:** < 100 ms ✅
-- **CLS:** < 0.1 ✅ (Already perfect!)
+- **CLS:** < 0.1 ✅
 - **TTFB:** < 600 ms (< 200ms ideal)
 - **Total page size:** < 1 MB
 - **JavaScript size:** < 200 KB (gzipped)

@@ -1,7 +1,7 @@
 {
   "name": "shakuhachi-ro",
   "version": "0.2.0",
-  "description": "Shakuhachi score renderer - vanilla TypeScript implementation",
+  "description": "A platform for sharing shakuhachi scores, and the renderer that draws their notation",
   "type": "module",
   "license": "AGPL-3.0-or-later AND MPL-2.0",
   "private": true,
