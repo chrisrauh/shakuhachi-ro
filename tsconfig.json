@@ -23,7 +23,7 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*", "tests/**/*"],
+  "include": ["src/**/*", "tests/**/*", "scripts/footer/**/*"],
   "exclude": [
     "node_modules",
     "dist",
