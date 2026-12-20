@@ -14,8 +14,8 @@ jobs:
           # The attribution check reads the PR's commits, not only its merge
           fetch-depth: 0
 
-      # The cloud environment can credit Claude in commits (see "No
-      # attribution" in docs/ENVIRONMENT-CLOUD.md). GitHub's rulesets cannot
+      # The cloud environment can credit Claude in commits (see
+      # "Attribution" in docs/ENVIRONMENT-CLOUD.md). GitHub's rulesets cannot
       # refuse commit metadata on this repository, so this check does.
       - name: No Claude attribution in the PR's commits
         if: github.event_name == 'pull_request'
@@ -30,7 +30,7 @@ jobs:
               --grep='claude\.ai/code/session' "$RANGE"
           )
           if [ -n "$found" ]; then
-            echo "::error::These commits credit Claude. Set the author to the maintainer and remove Co-authored-by lines and session links:"
+            echo "::error::These commits credit Claude. Set the author to yourself and remove Co-authored-by lines and session links:"
             sort -u <<<"$found"
             exit 1
           fi
