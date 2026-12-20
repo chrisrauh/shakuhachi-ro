@@ -1,15 +1,19 @@
 # Remove the tool footer from issues, pull requests, comments, reviews and milestones.
 # See "Attribution" in docs/ENVIRONMENT-CLOUD.md. A copy of the workflow in
 # chrisrauh/rhetorica-game (its D129).
-# This workflow has a write token. It never checks out or runs code from a pull
-# request. It checks out the default branch only. No text from an event goes
-# into a shell command. The token goes in through env only.
+# This workflow has a write token. It checks out the default branch only and
+# runs no code from a pull request. No text from an event goes into a shell
+# command. The token goes in through env only.
+# PRs use `pull_request`, not `pull_request_target` as in rhetorica-game: GitHub
+# blocks `pull_request_target` in public repositories by default (#543). With
+# `pull_request`, this file comes from the PR branch. Only persons with write
+# access can push a branch. A PR from a fork gets a read-only token and fails.
 name: Strip tool footer
 
 on:
   issues:
     types: [opened, edited]
-  pull_request_target:
+  pull_request:
     types: [opened, edited]
   issue_comment:
     types: [created, edited]

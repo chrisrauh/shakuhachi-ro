@@ -28,7 +28,7 @@ export function itemFromEvent(eventName: string, payload: any): Item | null {
         apiUrl: payload.issue.url,
         htmlUrl: payload.issue.html_url,
       };
-    case 'pull_request_target':
+    case 'pull_request':
       return {
         kind: 'pull',
         apiUrl: payload.pull_request.url,

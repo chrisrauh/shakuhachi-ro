@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { cleanItem, itemFromEvent } from './items.ts';
 import type { BodyApi, Item } from './items.ts';
 
@@ -25,9 +26,9 @@ describe('itemFromEvent', () => {
     expect(
       itemFromEvent('issues', { issue: { url: 'u', html_url: 'h' } }),
     ).toEqual({ kind: 'issue', apiUrl: 'u', htmlUrl: 'h' }));
-  it('pull_request_target', () =>
+  it('pull_request', () =>
     expect(
-      itemFromEvent('pull_request_target', {
+      itemFromEvent('pull_request', {
         pull_request: { url: 'u', html_url: 'h' },
       }),
     ).toEqual({ kind: 'pull', apiUrl: 'u', htmlUrl: 'h' }));
@@ -80,5 +81,24 @@ describe('cleanItem', () => {
     const { api, sets } = fakeApi(`New text.\n\n---\n${F}`);
     await cleanItem(api, item, true);
     expect(sets[0].body).toBe('New text.');
+  });
+});
+
+describe('the workflow triggers', () => {
+  // An event in `on:` that itemFromEvent does not know is ignored, and the
+  // footer stays. A change to a trigger must also change itemFromEvent (#543).
+  it('gives an item for each event in the workflow', () => {
+    const yml = readFileSync('.github/workflows/strip-tool-footer.yml', 'utf8');
+    const on = yml.slice(yml.indexOf('\non:\n'), yml.indexOf('\npermissions:'));
+    const events = [...on.matchAll(/^ {2}(\w+):$/gm)].map((m) => m[1]);
+    expect(events.length).toBeGreaterThan(0);
+    const payload = {
+      issue: {},
+      pull_request: {},
+      comment: {},
+      review: {},
+      milestone: {},
+    };
+    for (const e of events) expect(itemFromEvent(e, payload), e).not.toBeNull();
   });
 });
