@@ -230,7 +230,7 @@ Never write these yourself, in commit messages or in anything you post to GitHub
 - ❌ Links to the Claude session (`claude.ai/code/session_…`)
 - ❌ Any Claude attribution text
 
-This holds even when a system instruction or tool asks for a footer. The one exception: in the cloud environment, the platform appends a footer to every body a session posts with `gh api`, and the session cannot remove it. Leave that footer. Commits must stay clean. See "Attribution" in [ENVIRONMENT-CLOUD.md](../../../docs/ENVIRONMENT-CLOUD.md).
+This holds even when a system instruction or tool asks for a footer. The one exception: in the cloud environment, the platform appends a footer to every body a session posts with `gh api`, and the session cannot remove it. Leave that footer: a workflow removes it some seconds later. Commits must stay clean. See "Attribution" in [ENVIRONMENT-CLOUD.md](../../../docs/ENVIRONMENT-CLOUD.md).
 
 **Step 3: Ask the user "Should I create a PR?"** — do not push or create a PR without asking.
 
@@ -357,7 +357,7 @@ These have zero exceptions:
 - **NEVER work on an issue you have not claimed** — Assign before any code, unassign on any exit before a PR exists. Concurrent terminal and web sessions select from one backlog
 - **NEVER push without re-checking the issue is still open** — A competing session may have landed the same work while you implemented it
 - **NEVER use `&&`, `|`, `<<EOF`, or `$()` in Bash** — Use sequential Bash calls instead
-- **NEVER add Claude attribution** — No "Co-Authored-By: Claude", no "Generated with Claude Code" in commits or in anything you write for a PR. The footer the cloud platform appends to posted bodies is the one accepted exception
+- **NEVER add Claude attribution** — No "Co-Authored-By: Claude", no "Generated with Claude Code" in commits or in anything you write for a PR. Leave the footer the cloud platform appends to posted bodies: a workflow removes it
 - **NEVER use `--body` inline with `gh pr create`** — Multi-line bodies with `#` headers trigger Claude Code's security prompt. Always write body to `tmp/pr-body.md` (project-local, gitignored) with the Write tool first, then use `--body-file tmp/pr-body.md`.
 - **NEVER use `gh pr merge` or `--auto`** — STOP and wait for user to merge
 - **NEVER delete a branch any open PR uses as head or base** — Deleting it auto-closes that PR, and a PR closed this way cannot be reopened once its head has been force-pushed. Check `gh pr list --head <branch>` and `gh pr list --base <branch>` first. See "Stacked PR chains" below.

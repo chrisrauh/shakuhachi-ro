@@ -5,7 +5,11 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     // Unit tests are co-located with source files
-    include: ['src/**/*.test.ts', 'src/**/*.test.js'],
+    include: [
+      'src/**/*.test.ts',
+      'src/**/*.test.js',
+      'scripts/footer/**/*.test.ts',
+    ],
     // src/api/supabase.ts throws at module scope when these are missing, so
     // any test that transitively imports it fails without a .env — including
     // automocked ones, since vi.mock still loads the real module to derive
