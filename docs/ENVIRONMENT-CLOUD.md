@@ -168,7 +168,8 @@ A stop hook runs whenever you end a turn. It blocks if there are uncommitted cha
 
 - Do not add the footer yourself, and do not try to remove it from the session.
 - The footer is visible for some seconds after each post, and email notifications keep it.
-- To remove the footer from old posts, run `node scripts/footer/cleanup.ts` (a dry run), then add `--write`.
+- The workflow does not clean PR descriptions yet. Its `pull_request_target` runs end in `startup_failure`, for open and merged PRs. The cause is not known (#543).
+- To remove the footer from old posts, run `node scripts/footer/cleanup.ts` (a dry run), then add `--write`. Run it from the local terminal only. In a cloud session, the proxy adds the footer again to each edit that the script makes (#543).
 - Sessions on the local terminal do not get the footer.
 
 ## Workflow differences from the skills
