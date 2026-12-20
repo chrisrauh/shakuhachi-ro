@@ -7,17 +7,5 @@
   },
   "permissions": {
     "ask": ["Edit(.claude/**)"]
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-attribution.sh"
-          }
-        ]
-      }
-    ]
   }
 }
